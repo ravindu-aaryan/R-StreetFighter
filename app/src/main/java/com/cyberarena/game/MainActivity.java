@@ -54,6 +54,16 @@ public class MainActivity extends AppCompatActivity {
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 return loader.shouldInterceptRequest(r.getUrl());
             }
+
+            @Override
+            public void onReceivedHttpError(WebView v, WebResourceRequest r, WebResourceResponse e) {
+                if (r.isForMainFrame()) showError("HTTP " + e.getStatusCode() + " loading " + r.getUrl());
+            }
+
+            @Override
+            public void onReceivedError(WebView v, WebResourceRequest r, android.webkit.WebResourceError e) {
+                if (r.isForMainFrame()) showError(e.getDescription() + " loading " + r.getUrl());
+            }
         });
         web.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -86,8 +96,13 @@ public class MainActivity extends AppCompatActivity {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA}, REQ_CAMERA);
         }
-        web.loadUrl("https://appassets.androidplatform.net/assets/www/index.html");
+        web.loadUrl("https://appassets.androidplatform.net/www/index.html");
         hideSystemBars();
+    }
+
+    private void showError(String msg) {
+        web.loadData("<body style='background:#000;color:#fff;font:20px sans-serif;padding:30px'>Cyber Arena failed to load:<br>"
+                + android.text.TextUtils.htmlEncode(msg) + "</body>", "text/html", "utf-8");
     }
 
     @Override
